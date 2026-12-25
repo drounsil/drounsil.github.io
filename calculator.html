@@ -11,6 +11,8 @@
 </script>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+<meta name="description" content="حاسبة متابعة الحمل من عيادة د. خالد عنصيل بطامية: احسبي عمر الحمل وميعاد الولادة المتوقع ومواعيد المتابعات والتحاليل من تاريخ آخر دورة." />
+<link rel="canonical" href="https://drounsil.github.io/calculator.html" />
 <meta property="og:type" content="website" />
 <meta property="og:locale" content="ar_EG" />
 <meta property="og:site_name" content="الصحة الإنجابية مع د. خالد عنصيل" />
@@ -392,6 +394,7 @@
         </label>
       </div>
       <button type="submit" class="calc-btn">احسبي عمر الحمل وميعاد الولادة</button>
+      <button type="button" class="example-btn" data-example style="display:block;margin:10px auto 0;background:#fff;border:2px solid #c24e33;color:#c24e33;font-weight:800;font-family:inherit;border-radius:999px;padding:10px 22px;min-height:44px;cursor:pointer">جرّبي بتاريخ مثال</button>
       <div class="error" id="error" role="alert"></div>
       <p class="privacy">الحساب بيتم على موبايلك بس، ومفيش أي بيانات بتتحفظ أو بتتبعت.</p>
     </form>
@@ -741,5 +744,6 @@
 })();
 </script>
 <a class="wa-float" href="https://wa.me/201554322289" target="_blank" rel="noopener" aria-label="واتساب العيادة للرسائل 01554322289"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5.1 2.4 7.2L4.6 29l7.1-1.8c1.3.7 2.8 1.1 4.3 1.1 6.6 0 12-5.3 12-11.9S22.6 3 16 3Zm5.9 16.9c-.3.8-1.5 1.5-2.1 1.6-.5.1-1.2.2-3.8-.8-3.2-1.3-5.3-4.6-5.4-4.8-.2-.2-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.6-.4.9-.4h.6c.2 0 .5 0 .7.6l1 2.4c.1.2.1.4 0 .6l-.4.6-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.4 1.1c.3.2.5.3.6.4 0 .1 0 .7-.3 1.5Z"/></svg></a>
+<script>(function(){var b=document.querySelector("[data-example]");if(b){b.addEventListener("click",function(){var d=new Date();d.setDate(d.getDate()-70);document.getElementById("lmp").value=d.toISOString().slice(0,10);var c=document.getElementById("cycle");if(c)c.value="28";document.getElementById("calc-form").requestSubmit();});}})();</script>
 </body>
 </html>
