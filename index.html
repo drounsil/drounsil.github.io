@@ -886,19 +886,34 @@
 </style>
 
 <style>
-/* gentle motion + animated numbers (2026-12-31, no library) */
-.reveal{transition:opacity .6s cubic-bezier(.22,1,.36,1),transform .6s cubic-bezier(.22,1,.36,1),box-shadow .18s ease}
-.btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero{transition:transform .22s cubic-bezier(.22,1,.36,1),box-shadow .22s cubic-bezier(.22,1,.36,1)}
-.btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active{transform:scale(.96)}
-.s-card{transition:transform .25s cubic-bezier(.22,1,.36,1),box-shadow .25s cubic-bezier(.22,1,.36,1)}
-.s-card:hover{transform:translateY(-5px)}
+/* visible gentle motion + animated numbers (2026-12-31, no library) */
+@keyframes heroIn{from{opacity:0;transform:translateY(28px) scale(.99)}to{opacity:1;transform:none}}
+.hero h1{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .05s backwards}
+.hero .hero-en{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .14s backwards}
+.hero .hero-spec{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .23s backwards}
+.hero .hero-sub{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .32s backwards}
+.hero .lead{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .41s backwards}
+.hero .hero-ctas{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .5s backwards}
+.hero .fb-hero{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .59s backwards}
+.hero .trust-strip,.hero .hero-note{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .68s backwards}
+.hero .hero-art{animation:heroIn .8s cubic-bezier(.22,1,.36,1) .3s backwards}
+.reveal{opacity:0;transform:translateY(34px) scale(.985);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;will-change:opacity,transform}
+.reveal.in{opacity:1;transform:none}
+.reveal.rv-done{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;will-change:auto}
+.btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1)}
+.btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active{transform:scale(.97)}
+/* cards inherit .reveal entrance, then .rv-done snappy press/hover */
+.j-card:hover,.s-card:hover,.a-card:hover,.case-card:hover{transform:translateY(-5px)}
+.j-card:active,.s-card:active,.a-card:active,.case-card:active,.clinic-stat:active{transform:scale(.97)}
 .clinic-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:1080px;margin:26px auto 6px;padding:0 18px}
 .clinic-stat{background:#fff;border:1.5px solid #f3c4b6;border-radius:24px;padding:20px 14px;text-align:center;box-shadow:0 10px 24px -14px rgba(194,78,51,.45)}
 .clinic-stat .cs-num{font-size:2.1rem;font-weight:900;color:#c24e33;line-height:1.2;font-variant-numeric:tabular-nums}
 .clinic-stat .cs-lbl{font-size:.98rem;font-weight:800;color:#4a5f7d}
 @media (prefers-reduced-motion:reduce){
-  .btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero,.s-card{transition:none}
-  .btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active,.s-card:hover{transform:none}
+  .hero h1,.hero .hero-en,.hero .hero-spec,.hero .hero-sub,.hero .lead,.hero .hero-ctas,.hero .fb-hero,.hero .trust-strip,.hero .hero-note,.hero .hero-art{animation:none}
+  .reveal{opacity:1;transform:none;transition:none}
+  .btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero,.j-card,.s-card,.a-card,.case-card,.clinic-stat{transition:none}
+  .btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active,.j-card:hover,.s-card:hover,.a-card:hover,.case-card:hover,.j-card:active,.s-card:active,.a-card:active,.case-card:active,.clinic-stat:active{transform:none}
 }
 </style>
 </head>
@@ -1763,20 +1778,37 @@
   if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
   if (!("IntersectionObserver" in window)) return;
   var els = document.querySelectorAll(
-    ".sec-head,.j-card,.s-card,.case-card,.calc-shell,.warning,.a-card,.contact-card,.booking-card,.about-photo,.about-card");
+    ".sec-head,.j-card,.s-card,.case-card,.calc-shell,.warning,.a-card,.contact-card,.booking-card,.about-photo,.about-card,.clinic-stat");
+  function show(el){
+    el.classList.add("in");
+    setTimeout(function(){
+      el.style.transitionDelay = "0ms";
+      el.classList.add("rv-done");
+    }, 900);
+  }
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if (en.isIntersecting){ en.target.classList.add("in"); io.unobserve(en.target); }
+      if (en.isIntersecting){ show(en.target); io.unobserve(en.target); }
     });
-  }, {threshold:.08, rootMargin:"0px 0px 30% 0px"});
-  els.forEach(function(el, i){
+  }, {threshold:.15, rootMargin:"0px 0px -8% 0px"});
+  var groups = new Map();
+  els.forEach(function(el){
+    var parent = el.parentElement;
+    var idx = groups.get(parent) || 0;
+    groups.set(parent, idx + 1);
     el.classList.add("reveal");
-    el.style.transitionDelay = ((i % 3) * 90) + "ms";
+    el.style.transitionDelay = (Math.min(idx, 5) * 90) + "ms";
     io.observe(el);
   });
+  /* safety net: only reveal what is already on screen, never off-screen */
   setTimeout(function(){
-    els.forEach(function(el){ el.classList.add("in"); });
-  }, 1400);
+    els.forEach(function(el){
+      if (!el.classList.contains("in") &&
+          el.getBoundingClientRect().top < window.innerHeight){
+        show(el); io.unobserve(el);
+      }
+    });
+  }, 4000);
 })();
 </script>
 <a class="wa-float" href="https://wa.me/201554322289" target="_blank" rel="noopener" aria-label="واتساب العيادة للرسائل 01554322289"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M16 3C9.4 3 4 8.3 4 14.9c0 2.6.8 5.1 2.4 7.2L4.6 29l7.1-1.8c1.3.7 2.8 1.1 4.3 1.1 6.6 0 12-5.3 12-11.9S22.6 3 16 3Zm5.9 16.9c-.3.8-1.5 1.5-2.1 1.6-.5.1-1.2.2-3.8-.8-3.2-1.3-5.3-4.6-5.4-4.8-.2-.2-1.3-1.8-1.3-3.4s.8-2.4 1.1-2.7c.3-.3.6-.4.9-.4h.6c.2 0 .5 0 .7.6l1 2.4c.1.2.1.4 0 .6l-.4.6-.5.6c-.2.2-.3.4-.1.7.2.3.8 1.4 1.8 2.2 1.2 1.1 2.3 1.5 2.6 1.6.3.1.5.1.7-.1l1-1.2c.2-.3.4-.2.7-.1l2.4 1.1c.3.2.5.3.6.4 0 .1 0 .7-.3 1.5Z"/></svg></a>
