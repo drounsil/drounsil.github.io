@@ -1766,6 +1766,10 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
       remainSub.textContent = "كلمي العيادة للمتابعة القريبة";
     }
 
+    /* show the result first: animation/timeline must never hide it */
+    document.getElementById("trimesters").style.display = "none";
+    results.classList.add("show");
+
     var tl = document.getElementById("timeline");
     tl.innerHTML = "";
     var next = null;
@@ -1784,7 +1788,7 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
         : "الأسبوع " + m.from + " – " + (m.to-1) + " — من " + fmtDate(start) + " إلى " + fmtDate(end);
       li.innerHTML =
         '<span class="dot" aria-hidden="true">' + (state === "done" ? "✓" : m.icon) + '</span>' +
-        '<div class="when">' + rangeTxt + chip + '</div><p></p>';
+        '<div class="when">' + rangeTxt + chip + '</div><h4></h4><p></p>';
       li.querySelector("h4").textContent = m.title;
       li.querySelector("p").textContent = m.desc;
       tl.appendChild(li);
@@ -1811,8 +1815,6 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
       "الحساب تقديري ولا يغني عن متابعة الطبيب.\n" +
       "للحجز والاستفسار اتصال: 01222244739 — طامية، الفيوم، كل يوم ما عدا الجمعة";
 
-    document.getElementById("trimesters").style.display = "none";
-    results.classList.add("show");
     results.scrollIntoView({behavior:"smooth", block:"start"});
   });
 
@@ -1984,8 +1986,9 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
   /* calculator result: week count-up + pop (heart pulse is CSS) */
   var ga = document.getElementById("ga-text");
   if (ga && !reduced && "MutationObserver" in window){
-    var busy = false;
+    var busy = false, ignoreNext = false;
     var mo = new MutationObserver(function(){
+      if (ignoreNext){ ignoreNext = false; return; }
       if (busy) return;
       var m = ga.textContent.match(/\d+/);
       if (!m) return;
@@ -2001,7 +2004,7 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
         var eased = 1 - Math.pow(1 - p, 3);
         ga.innerHTML = finalHTML.replace(String(target), String(Math.round(target * eased)));
         if (p < 1) requestAnimationFrame(frameFn);
-        else { ga.innerHTML = finalHTML; busy = false; }
+        else { ignoreNext = true; ga.innerHTML = finalHTML; setTimeout(function(){ busy = false; }, 60); }
       }
       requestAnimationFrame(frameFn);
     });
