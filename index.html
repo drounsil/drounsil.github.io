@@ -887,31 +887,34 @@
 
 <style>
 /* visible gentle motion + animated numbers (2026-12-31, no library) */
-@keyframes heroIn{from{opacity:0;transform:translateY(28px) scale(.99)}to{opacity:1;transform:none}}
-.hero h1{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .05s backwards}
-.hero .hero-en{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .14s backwards}
-.hero .hero-spec{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .23s backwards}
-.hero .hero-sub{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .32s backwards}
-.hero .lead{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .41s backwards}
-.hero .hero-ctas{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .5s backwards}
-.hero .fb-hero{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .59s backwards}
-.hero .trust-strip,.hero .hero-note{animation:heroIn .7s cubic-bezier(.22,1,.36,1) .68s backwards}
-.hero .hero-art{animation:heroIn .8s cubic-bezier(.22,1,.36,1) .3s backwards}
-.reveal{opacity:0;transform:translateY(34px) scale(.985);transition:opacity .7s cubic-bezier(.22,1,.36,1),transform .7s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;will-change:opacity,transform}
-.reveal.in{opacity:1;transform:none}
+@keyframes heroIn{from{opacity:0;transform:translateY(48px) scale(.97)}to{opacity:1;transform:none}}
+@keyframes heroArtIn{from{opacity:0;transform:translateY(36px) scale(.94)}to{opacity:1;transform:none}}
+.hero h1{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .05s backwards}
+.hero .hero-en{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .17s backwards}
+.hero .hero-spec{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .29s backwards}
+.hero .hero-sub{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .41s backwards}
+.hero .lead{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .53s backwards}
+.hero .hero-ctas{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .65s backwards}
+.hero .fb-hero{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .77s backwards}
+.hero .trust-strip,.hero .hero-note{animation:heroIn .9s cubic-bezier(.22,1,.36,1) .89s backwards}
+.hero .hero-art{animation:heroArtIn 1s cubic-bezier(.22,1,.36,1) .35s backwards}
+.reveal{opacity:0;transform:translateY(64px) scale(.93);transition:opacity .9s cubic-bezier(.22,1,.36,1),transform .9s cubic-bezier(.22,1,.36,1),box-shadow .25s ease;will-change:opacity,transform}
+.reveal.rv-side:not(.in){transform:translateX(40px) scale(.97)}
+@keyframes rvShadow{0%{filter:drop-shadow(0 30px 34px rgba(194,78,51,.35))}100%{filter:drop-shadow(0 0 0 rgba(194,78,51,0))}}
+.reveal.in{opacity:1;transform:none;animation:rvShadow .9s cubic-bezier(.22,1,.36,1)}
 .reveal.rv-done{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s ease;will-change:auto}
 .btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero{transition:transform .2s cubic-bezier(.22,1,.36,1),box-shadow .2s cubic-bezier(.22,1,.36,1)}
-.btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active{transform:scale(.97)}
+.btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active{transform:scale(.96)}
 /* cards inherit .reveal entrance, then .rv-done snappy press/hover */
 .j-card:hover,.s-card:hover,.a-card:hover,.case-card:hover{transform:translateY(-5px)}
-.j-card:active,.s-card:active,.a-card:active,.case-card:active,.clinic-stat:active{transform:scale(.97)}
+.j-card:active,.s-card:active,.a-card:active,.case-card:active,.clinic-stat:active{transform:scale(.96)}
 .clinic-stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:14px;max-width:1080px;margin:26px auto 6px;padding:0 18px}
 .clinic-stat{background:#fff;border:1.5px solid #f3c4b6;border-radius:24px;padding:20px 14px;text-align:center;box-shadow:0 10px 24px -14px rgba(194,78,51,.45)}
 .clinic-stat .cs-num{font-size:2.1rem;font-weight:900;color:#c24e33;line-height:1.2;font-variant-numeric:tabular-nums}
 .clinic-stat .cs-lbl{font-size:.98rem;font-weight:800;color:#4a5f7d}
 @media (prefers-reduced-motion:reduce){
   .hero h1,.hero .hero-en,.hero .hero-spec,.hero .hero-sub,.hero .lead,.hero .hero-ctas,.hero .fb-hero,.hero .trust-strip,.hero .hero-note,.hero .hero-art{animation:none}
-  .reveal{opacity:1;transform:none;transition:none}
+  .reveal{opacity:1;transform:none;transition:none;animation:none}
   .btn,.cta-repeat,.result-cta,.calc-btn,.fb-hero,.j-card,.s-card,.a-card,.case-card,.clinic-stat{transition:none}
   .btn:active,.cta-repeat:active,.result-cta:active,.calc-btn:active,.fb-hero:active,.j-card:hover,.s-card:hover,.a-card:hover,.case-card:hover,.j-card:active,.s-card:active,.a-card:active,.case-card:active,.clinic-stat:active{transform:none}
 }
@@ -1781,23 +1784,25 @@
     ".sec-head,.j-card,.s-card,.case-card,.calc-shell,.warning,.a-card,.contact-card,.booking-card,.about-photo,.about-card,.clinic-stat");
   function show(el){
     el.classList.add("in");
+    var delay = parseInt(el.style.transitionDelay, 10) || 0;
     setTimeout(function(){
       el.style.transitionDelay = "0ms";
       el.classList.add("rv-done");
-    }, 900);
+    }, 950 + delay);
   }
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
       if (en.isIntersecting){ show(en.target); io.unobserve(en.target); }
     });
-  }, {threshold:.15, rootMargin:"0px 0px -8% 0px"});
+  }, {threshold:.08, rootMargin:"0px 0px -12% 0px"});
   var groups = new Map();
   els.forEach(function(el){
     var parent = el.parentElement;
     var idx = groups.get(parent) || 0;
     groups.set(parent, idx + 1);
     el.classList.add("reveal");
-    el.style.transitionDelay = (Math.min(idx, 5) * 90) + "ms";
+    if (el.classList.contains("sec-head")) el.classList.add("rv-side");
+    el.style.transitionDelay = (Math.min(idx, 4) * 150) + "ms";
     io.observe(el);
   });
   /* safety net: only reveal what is already on screen, never off-screen */
