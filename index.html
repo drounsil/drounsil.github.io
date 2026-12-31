@@ -975,6 +975,11 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
   #ga-text.pop{animation:none}
 }
 </style>
+<style>
+.heart-sound-toggle{position:absolute;top:80px;inset-inline-end:24px;width:44px;height:44px;border-radius:50%;border:2px solid #f6a08d;background:#fff;color:#c24e33;font-size:20px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;box-shadow:0 6px 14px rgba(194,78,51,.25);z-index:2}
+#results.show .heart-sound-toggle{display:flex}
+.heart-sound-toggle:active{transform:scale(.94)}
+</style>
 </head>
 <body>
 
@@ -1391,7 +1396,7 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
       </div>
 
       <section id="results" aria-live="polite">
-        <div class="big-result"><span class="calc-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="heartGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc4b2"/><stop offset=".45" stop-color="#f6a08d"/><stop offset="1" stop-color="#c24e33"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.6 5 6.1 5c2 0 3.4 1.1 4.2 2.4h3.4C14.5 6.1 15.9 5 17.9 5c3.5 0 5.4 3.9 3.9 7-2.3 4.4-9.8 9-9.8 9Z" fill="url(#heartGrad)" stroke="#a53e27" stroke-width="1.1"/><ellipse cx="8.2" cy="8.4" rx="3.1" ry="1.9" fill="#ffffff" opacity=".55" transform="rotate(-24 8.2 8.4)"/></svg></span>
+        <div class="big-result"><span class="calc-heart" aria-hidden="true"><svg viewBox="0 0 24 24"><defs><linearGradient id="heartGrad" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#ffc4b2"/><stop offset=".45" stop-color="#f6a08d"/><stop offset="1" stop-color="#c24e33"/></linearGradient></defs><path d="M12 21s-7.5-4.6-9.8-9C.7 8.9 2.6 5 6.1 5c2 0 3.4 1.1 4.2 2.4h3.4C14.5 6.1 15.9 5 17.9 5c3.5 0 5.4 3.9 3.9 7-2.3 4.4-9.8 9-9.8 9Z" fill="url(#heartGrad)" stroke="#a53e27" stroke-width="1.1"/><ellipse cx="8.2" cy="8.4" rx="3.1" ry="1.9" fill="#ffffff" opacity=".55" transform="rotate(-24 8.2 8.4)"/></svg></span><button type="button" class="heart-sound-toggle" id="heart-sound-toggle" aria-label="كتم صوت نبض القلب" title="صوت نبض القلب">🔊</button>
           <div class="label">عمر الحمل النهارده</div>
           <div class="ga" id="ga-text">—</div>
           <span class="tri" id="tri-text">—</span>
@@ -2007,6 +2012,66 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
     });
     mo.observe(ga, {childList:true});
   }
+})();
+</script>
+<script>
+(function(){
+  "use strict";
+  var btn=document.getElementById("heart-sound-toggle");
+  var results=document.getElementById("results");
+  if(!btn||!results) return;
+  var enabled=true, ctx=null, master=null, timer=null, firstTimer=null;
+  function thump(t,vol){
+    try{
+      var o=ctx.createOscillator(), g=ctx.createGain();
+      o.type="sine";
+      o.frequency.setValueAtTime(62,t);
+      o.frequency.exponentialRampToValueAtTime(38,t+.16);
+      g.gain.setValueAtTime(0.0001,t);
+      g.gain.exponentialRampToValueAtTime(vol,t+.02);
+      g.gain.exponentialRampToValueAtTime(0.0001,t+.2);
+      o.connect(g); g.connect(master);
+      o.start(t); o.stop(t+.22);
+    }catch(e){}
+  }
+  function beat(){
+    if(!ctx||ctx.state!=="running") return;
+    var t=ctx.currentTime+.02;
+    thump(t,.5); thump(t+.28,.32);
+  }
+  function stop(){
+    if(timer){clearInterval(timer);timer=null;}
+    if(firstTimer){clearTimeout(firstTimer);firstTimer=null;}
+  }
+  function start(){
+    stop();
+    if(!enabled||!results.classList.contains("show")) return;
+    try{
+      if(!ctx){
+        var AC=window.AudioContext||window.webkitAudioContext;
+        if(!AC) return;
+        ctx=new AC();
+        master=ctx.createGain(); master.gain.value=.14; master.connect(ctx.destination);
+      }
+      if(ctx.state==="suspended") ctx.resume();
+      firstTimer=setTimeout(function(){beat();timer=setInterval(beat,1600);},700);
+    }catch(e){stop();}
+  }
+  function paint(){
+    btn.textContent=enabled?"🔊":"🔇";
+    btn.setAttribute("aria-label",enabled?"كتم صوت نبض القلب":"تشغيل صوت نبض القلب");
+  }
+  btn.addEventListener("click",function(){
+    enabled=!enabled; paint();
+    if(enabled) start(); else stop();
+  });
+  new MutationObserver(function(){
+    if(results.classList.contains("show")) start(); else stop();
+  }).observe(results,{attributes:true,attributeFilter:["class"]});
+  document.addEventListener("visibilitychange",function(){
+    if(document.hidden) stop(); else start();
+  });
+  paint();
 })();
 </script>
 </body>
