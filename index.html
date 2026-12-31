@@ -993,8 +993,8 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
 @keyframes ny-shine{0%,55%{transform:translateX(120%)}85%,100%{transform:translateX(-120%)}}
 #newyear-banner img{width:56px;height:56px;border-radius:50%;object-fit:cover;border:2px solid rgba(255,255,255,.85);box-shadow:0 4px 14px rgba(0,0,0,.25);flex:0 0 auto;background:#fff}
 #newyear-banner .ny-text{flex:1 1 auto;min-width:0;font-size:1.15rem;font-weight:800;line-height:1.55;text-shadow:0 1px 3px rgba(0,0,0,.25);overflow-wrap:break-word}
-#newyear-banner .ny-close{position:static;flex:0 0 auto;align-self:flex-start;width:34px;height:34px;border-radius:50%;border:0;background:rgba(255,255,255,.22);color:#fff;font-size:18px;line-height:1;cursor:pointer;z-index:2}
-#newyear-banner .ny-close:active{transform:scale(.92)}
+#newyear-banner .ny-close{position:static;flex:0 0 auto;align-self:flex-start;width:38px;height:38px;border-radius:50%;border:1.5px solid rgba(255,255,255,.85);background:rgba(255,255,255,.08);color:#fff;font-size:20px;font-weight:700;line-height:1;cursor:pointer;z-index:2;display:flex;align-items:center;justify-content:center;padding:0;box-shadow:0 2px 8px rgba(0,0,0,.18);transition:background .2s ease,transform .2s ease;-webkit-tap-highlight-color:transparent}
+#newyear-banner .ny-close:hover{background:rgba(255,255,255,.2)}#newyear-banner .ny-close:active{transform:scale(.92)}
 @media(max-width:640px){#newyear-banner{gap:10px;padding:10px 12px}#newyear-banner img{width:46px;height:46px}#newyear-banner .ny-text{font-size:.92rem;line-height:1.6}}
 @media(prefers-reduced-motion:reduce){#newyear-banner::after{animation:none;display:none}}
 @media print{#newyear-banner{display:none}}
