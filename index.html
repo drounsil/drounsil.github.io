@@ -2061,5 +2061,53 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
   paint();
 })();
 </script>
+<style>
+/* anchor offset fix 2026-12-31: topbar is sticky on desktop/tablet but relative on phones (<=640px),
+   while scroll-padding was a fixed 150px, landing phone taps ~150px before the section. */
+html{scroll-padding-top:var(--anchor-offset,84px)}
+@media (max-width:900px){html{scroll-padding-top:var(--anchor-offset,162px)}}
+@media (max-width:640px){html{scroll-padding-top:var(--anchor-offset,12px)}}
+</style>
+<script>
+(function(){
+  "use strict";
+  var bar=document.querySelector(".topbar");
+  function offset(){
+    if(!bar) return 10;
+    var pos=getComputedStyle(bar).position;
+    return (pos==="sticky"||pos==="fixed") ? bar.offsetHeight+10 : 10;
+  }
+  function sync(){document.documentElement.style.setProperty("--anchor-offset",offset()+"px");}
+  sync();
+  window.addEventListener("resize",sync);
+  window.addEventListener("load",sync);
+  if(document.fonts&&document.fonts.ready)document.fonts.ready.then(sync);
+  var settle=null,cancelled=false;
+  ["touchstart","wheel","keydown"].forEach(function(ev){
+    window.addEventListener(ev,function(){cancelled=true;if(settle)clearTimeout(settle);},{passive:true});
+  });
+  document.querySelectorAll('.nav-links a[href^="#"],.brand[href^="#"]').forEach(function(a){
+    a.addEventListener("click",function(e){
+      var id=a.getAttribute("href").slice(1);
+      var t=document.getElementById(id);
+      if(!t)return;
+      e.preventDefault();cancelled=false;sync();
+      function go(behavior){
+        var y=(id==="home")?0:t.getBoundingClientRect().top+window.scrollY-offset();
+        window.scrollTo({top:Math.max(0,y),behavior:behavior});
+      }
+      var reduced=window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+      go(reduced?"auto":"smooth");
+      if(window.history&&history.pushState)history.pushState(null,"","#"+id);
+      if(settle)clearTimeout(settle);
+      settle=setTimeout(function(){
+        if(cancelled)return;
+        var diff=(id==="home")?window.scrollY:t.getBoundingClientRect().top-offset();
+        if(Math.abs(diff)>4&&window.scrollY>0)go("auto");
+      },950);
+    });
+  });
+})();
+</script>
 </body>
 </html>
