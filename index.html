@@ -1918,25 +1918,38 @@ body::before{content:"";position:fixed;inset:-12%;z-index:-1;pointer-events:none
     nums.forEach(function(el){ el.textContent = finalText(el); });
     return;
   }
-  function countUp(el){
-    var target = parseInt(el.getAttribute("data-count"),10);
-    var prefix = el.getAttribute("data-prefix")||"";
+  var visible = false, timer = null, raf = null;
+  function countCycle(){
+    if (!visible) return;
     var dur = 1100, start = null;
     function frame(ts){
+      if (!visible) return;
       if (!start) start = ts;
       var p = Math.min((ts-start)/dur, 1);
       var eased = 1 - Math.pow(1-p, 3);
-      el.textContent = prefix + Math.round(target*eased).toLocaleString("en-US");
-      if (p < 1) requestAnimationFrame(frame);
+      nums.forEach(function(el){
+        var target = parseInt(el.getAttribute("data-count"),10);
+        var prefix = el.getAttribute("data-prefix")||"";
+        el.textContent = prefix + Math.round(target*eased).toLocaleString("en-US");
+      });
+      if (p < 1){ raf = requestAnimationFrame(frame); }
+      else { timer = setTimeout(countCycle, 3200); }
     }
-    requestAnimationFrame(frame);
+    raf = requestAnimationFrame(frame);
   }
+  function stopCycle(){
+    if (timer){ clearTimeout(timer); timer = null; }
+    if (raf){ cancelAnimationFrame(raf); raf = null; }
+    nums.forEach(function(el){ el.textContent = finalText(el); });
+  }
+  var strip = document.querySelector(".clinic-stats");
   var io = new IntersectionObserver(function(entries){
     entries.forEach(function(en){
-      if (en.isIntersecting){ countUp(en.target); io.unobserve(en.target); }
+      if (en.isIntersecting && !visible){ visible = true; countCycle(); }
+      else if (!en.isIntersecting && visible){ visible = false; stopCycle(); }
     });
-  }, {threshold:.35});
-  nums.forEach(function(el){ io.observe(el); });
+  }, {threshold:.25});
+  io.observe(strip || nums[0]);
 })();
 </script>
 
